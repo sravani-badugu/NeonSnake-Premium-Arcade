@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="description" content="NeonSnake — A premium arcade Snake game with neon visuals, particle effects, and sound. Play now and beat your high score!" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <title>NeonSnake — Premium Arcade Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =================== BACKGROUND EFFECTS =================== -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- =================== PARTICLE CONTAINER =================== -->
+  <div id="particleContainer" aria-hidden="true"></div>
+
+  <!-- =================== MAIN WRAPPER =================== -->
+  <div class="game-wrapper" role="main">
+
+    <!-- ===== HEADER ===== -->
+    <header class="game-header">
+      <div class="logo">
+        <span class="logo-icon">🐍</span>
+        <h1 class="logo-text">NeonSnake</h1>
+      </div>
+      <div class="score-board" role="region" aria-label="Score board">
+        <div class="score-item" id="currentScoreBox">
+          <span class="score-label">SCORE</span>
+          <span class="score-value" id="scoreDisplay">0</span>
+        </div>
+        <div class="score-divider" aria-hidden="true"></div>
+        <div class="score-item">
+          <span class="score-label">BEST</span>
+          <span class="score-value" id="highScoreDisplay">0</span>
+        </div>
+        <div class="score-divider" aria-hidden="true"></div>
+        <div class="score-item">
+          <span class="score-label">LEVEL</span>
+          <span class="score-value" id="levelDisplay">1</span>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="muteBtn" class="ctrl-btn" aria-label="Toggle sound" title="Toggle Sound">🔊</button>
+        <button id="pauseBtn" class="ctrl-btn" aria-label="Pause game" title="Pause / Resume" disabled>⏸</button>
+      </div>
+    </header>
+
+    <!-- ===== CANVAS AREA ===== -->
+    <div class="canvas-wrapper" role="region" aria-label="Game area">
+      <canvas id="gameCanvas" tabindex="0" aria-label="Snake game canvas"></canvas>
+
+      <!-- ---- START SCREEN ---- -->
+      <div class="overlay" id="startScreen" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+        <div class="overlay-card">
+          <div class="snake-logo-anim" aria-hidden="true">
+            <div class="snake-seg s1"></div>
+            <div class="snake-seg s2"></div>
+            <div class="snake-seg s3"></div>
+            <div class="snake-seg s4"></div>
+            <div class="food-dot"></div>
+          </div>
+          <h2 id="startTitle" class="overlay-title">NeonSnake</h2>
+          <p class="overlay-subtitle">A Premium Arcade Experience</p>
+          <div class="key-hints" aria-label="Controls">
+            <div class="hint-item"><kbd>↑↓←→</kbd><span>Move</span></div>
+            <div class="hint-item"><kbd>WASD</kbd><span>Move</span></div>
+            <div class="hint-item"><kbd>P</kbd><span>Pause</span></div>
+            <div class="hint-item"><kbd>M</kbd><span>Mute</span></div>
+          </div>
+          <div class="highscore-preview">
+            Best Score: <span id="startHighScore">0</span>
+          </div>
+          <button id="startBtn" class="btn btn-primary" aria-label="Start game">
+            <span class="btn-glow"></span>
+            <span class="btn-text">▶ START GAME</span>
+          </button>
+          <p class="touch-hint" id="touchHint" style="display:none;">Swipe to move · Double-tap to pause</p>
+        </div>
+      </div>
+
+      <!-- ---- PAUSE SCREEN ---- -->
+      <div class="overlay hidden" id="pauseScreen" role="dialog" aria-modal="true" aria-label="Game paused">
+        <div class="overlay-card compact">
+          <div class="pause-icon" aria-hidden="true">⏸</div>
+          <h2 class="overlay-title">Paused</h2>
+          <p class="overlay-subtitle">Take a breather!</p>
+          <button id="resumeBtn" class="btn btn-primary" aria-label="Resume game">
+            <span class="btn-glow"></span>
+            <span class="btn-text">▶ RESUME</span>
+          </button>
+          <button id="pauseRestartBtn" class="btn btn-secondary" aria-label="Restart game">↺ RESTART</button>
+        </div>
+      </div>
+
+      <!-- ---- GAME OVER SCREEN ---- -->
+      <div class="overlay hidden" id="gameOverScreen" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+        <div class="overlay-card">
+          <div class="skull-icon" aria-hidden="true">💀</div>
+          <h2 id="gameOverTitle" class="overlay-title">Game Over</h2>
+          <div class="result-stats" role="region" aria-label="Final stats">
+            <div class="stat-row">
+              <span class="stat-label">Score</span>
+              <span class="stat-val" id="finalScore">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Best</span>
+              <span class="stat-val" id="finalHigh">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Level</span>
+              <span class="stat-val" id="finalLevel">1</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Length</span>
+              <span class="stat-val" id="finalLength">3</span>
+            </div>
+          </div>
+          <div class="new-record hidden" id="newRecord" aria-live="polite">🏆 New High Score!</div>
+          <button id="restartBtn" class="btn btn-primary" aria-label="Restart game">
+            <span class="btn-glow"></span>
+            <span class="btn-text">↺ PLAY AGAIN</span>
+          </button>
+          <button id="menuBtn" class="btn btn-secondary" aria-label="Go to main menu">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </div><!-- /canvas-wrapper -->
+
+    <!-- ===== TOUCH CONTROLS ===== -->
+    <div class="touch-controls" id="touchControls" aria-label="Touch controls" role="group">
+      <div class="dpad">
+        <button class="dpad-btn dpad-up" id="dpadUp" aria-label="Move up">▲</button>
+        <div class="dpad-row">
+          <button class="dpad-btn dpad-left" id="dpadLeft" aria-label="Move left">◄</button>
+          <button class="dpad-btn dpad-center" aria-label="D-pad center" disabled></button>
+          <button class="dpad-btn dpad-right" id="dpadRight" aria-label="Move right">►</button>
+        </div>
+        <button class="dpad-btn dpad-down" id="dpadDown" aria-label="Move down">▼</button>
+      </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="game-footer">
+      <p>NeonSnake &copy; 2026 &nbsp;|&nbsp; Portfolio Quality Game</p>
+    </footer>
+
+  </div><!-- /game-wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>
